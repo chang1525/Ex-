@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drama Puzzle — Wedding Signature v4.4</title>
+<style>
+:root{
+  --ink:#372f3d; --muted:#817789; --pink:#ff6f93; --good:#35b879; --bad:#e65b68;
+  --paper:#fffdfb; --shadow:0 12px 30px #4b3b5020;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;min-height:100%;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 4%,#ffe6ee 0 10%,transparent 11%),
+    radial-gradient(circle at 90% 11%,#ece4ff 0 11%,transparent 12%),
+    linear-gradient(150deg,#fff9f5,#f7f2ff 72%,#eefaf5);
+  user-select:none;-webkit-user-select:none
+}
+button{font:inherit}
+.app{width:min(100%,470px);margin:auto;padding:10px 10px calc(18px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kicker{font-size:10px;font-weight:950;letter-spacing:.12em;color:#d84f76}
+h1{font-size:22px;line-height:1.05;margin:3px 0 0;letter-spacing:-.035em}
+.sound{width:42px;height:42px;border:0;border-radius:14px;background:white;box-shadow:var(--shadow);font-size:19px}
+.missionRow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}
+.mission,.moves{background:#ffffffed;border-radius:18px;box-shadow:var(--shadow)}
+.mission{padding:9px 11px}
+.mission strong{display:block;font-size:13px}
+.mission span{display:block;font-size:11px;color:var(--muted);line-height:1.3;margin-top:2px}
+.objectiveBox.done{background:#eef9f3}
+.objectiveBox.done strong{color:#249963}
+.hookBox{
+  display:flex;align-items:center;gap:0;margin:-1px 0 9px;padding:9px 11px;
+  background:#fff7fa;border:1px solid #ffd4df;border-radius:16px;box-shadow:0 7px 18px #49375114
+}
+.hookBox strong{display:block;font-size:11.5px;color:#bd4569}
+.hookBox span:not(.hookIcon){display:block;font-size:10px;color:var(--muted);margin-top:2px}
+
+.moves{min-width:77px;padding:8px 10px;text-align:center}
+.moves small{display:block;font-size:9px;font-weight:900;color:var(--muted)}
+.moves b{font-size:22px;color:#d64f76}
+
+.stage{
+  position:relative;height:500px;border-radius:26px;border:3px solid white;overflow:hidden;
+  box-shadow:var(--shadow);
+  background:linear-gradient(#f9edf1 0 21%,#fffaf5 21% 81%,#ecd4b7 81%)
+}
+.altar{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  width:204px;height:154px;border-radius:90px 90px 18px 18px;
+  background:
+   radial-gradient(circle at 20% 18%,#ffd9e2 0 8px,transparent 9px),
+   radial-gradient(circle at 35% 8%,#fff4c6 0 7px,transparent 8px),
+   radial-gradient(circle at 62% 12%,#f5cddd 0 8px,transparent 9px),
+   radial-gradient(circle at 79% 22%,#ffe4a6 0 7px,transparent 8px),
+   linear-gradient(135deg,#8aba82,#dfeacc 45%,#93bc87);
+  border:7px solid #fff;box-shadow:0 8px 18px #4f445322
+}
+.centerCouple{
+  position:absolute;top:63px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:8
+}
+.centerChar,.fixedAvatar,.placedAvatar{
+  position:relative;background:#fff;border:3px solid #fff;box-shadow:0 6px 13px #47384726;
+  display:flex;flex-direction:column;align-items:center;justify-content:center
+}
+.centerChar{width:65px;height:82px;border-radius:28px 28px 15px 15px}
+.centerChar .face{font-size:32px}
+.nameChip{
+  font-size:10px;font-weight:950;background:#fff;border:2px solid #8e858e;border-radius:7px;
+  padding:4px 6px;margin-top:2px;white-space:nowrap
+}
+.reaction{
+  position:absolute;left:50%;top:-29px;transform:translateX(-50%);z-index:30;
+  min-width:35px;text-align:center;padding:3px 6px;border-radius:999px;
+  background:#fff;border:2px solid #f2d572;box-shadow:0 5px 12px #3f31422e;
+  font-size:18px;font-weight:950;opacity:0;pointer-events:none;transition:.2s
+}
+.reaction.show{opacity:1;animation:pop .25s ease}
+.reaction.persistent{opacity:1}
+
+.aisle{
+  position:absolute;top:166px;bottom:0;left:50%;transform:translateX(-50%);
+  width:80px;background:linear-gradient(90deg,#f5e4d5,#fff9f0,#f5e4d5);
+  border-left:2px solid #e6c9b1;border-right:2px solid #e6c9b1
+}
+.cake{position:absolute;top:180px;left:50%;transform:translateX(-50%);font-size:34px;z-index:9;filter:drop-shadow(0 4px 4px #0002)}
+.flowerBasket{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);font-size:34px;z-index:9;filter:drop-shadow(0 4px 4px #0002)}
+.photographer{position:absolute;top:278px;left:50%;transform:translateX(-50%);width:60px;z-index:12;text-align:center}
+.photographer .fixedAvatar{margin:auto}
+.cameraIcon{font-size:18px;margin-bottom:1px}
+
+.seatBlock{
+  position:absolute;top:176px;width:calc(50% - 49px);height:303px;
+  display:grid;grid-template-rows:repeat(3,1fr);gap:11px
+}
+.seatBlock.left{left:8px}.seatBlock.right{right:8px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.seat{
+  position:relative;min-width:0;border-radius:14px;background:#ffffff70;border:2px solid #ffffff8c;
+  display:grid;place-items:center;transition:.17s;overflow:visible
+}
+.seat .chair{font-size:31px;opacity:.58}
+.seat.fixed{background:#f5efe9}
+.seat.blocked{background:#f2ece8}
+.seat.blocked .chair{opacity:.18}
+.seat.dropHint{box-shadow:inset 0 0 0 3px #ff78976b;background:#fff1f4}
+.seat.over{transform:translateY(-3px);box-shadow:inset 0 0 0 4px #ff7897cc,0 0 0 4px #ff78971a}
+.seat.wrong{animation:shake .28s ease;background:#ffe3e6}
+
+.fixedAvatar,.placedAvatar{
+  width:50px;height:58px;border-radius:22px 22px 13px 13px;z-index:6
+}
+.fixedAvatar .face,.placedAvatar .face{font-size:25px;line-height:1}
+.fixedAvatar .name,.placedAvatar .name{
+  font-size:8px;font-weight:950;margin-top:2px;max-width:48px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis
+}
+.faceWrap{position:relative;width:34px;height:30px;display:grid;place-items:center}
+.faceWrap .face{font-size:25px;line-height:1}
+.redGlasses{position:absolute;left:50%;top:13px;transform:translateX(-50%);width:27px;height:9px;z-index:4;pointer-events:none}
+.redGlasses:before,.redGlasses:after{content:"";position:absolute;top:0;width:8px;height:6px;border:2px solid #e94f62;border-radius:50%}
+.redGlasses:before{left:2px}.redGlasses:after{right:2px}
+.redGlasses i{position:absolute;left:12px;top:3px;width:4px;height:2px;background:#e94f62;border-radius:2px}
+.seat .reaction{top:-22px}
+
+.bouquetMark:after{
+  content:"💐";position:absolute;bottom:3px;right:2px;font-size:16px;z-index:5
+}
+.flowerMark:after{
+  content:"🌸";position:absolute;bottom:3px;left:3px;font-size:16px;z-index:5
+}
+.roleTag{
+  position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);z-index:20;
+  font-size:7.5px;font-weight:950;background:#342d3e;color:#fff;padding:3px 5px;border-radius:7px;
+  white-space:nowrap;display:none
+}
+.roleTag.show{display:block;animation:pop .25s ease}
+
+.panel{margin-top:9px;background:#ffffffed;border-radius:20px;box-shadow:var(--shadow);padding:9px 10px}
+.panelHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.panelHead strong{font-size:12px}
+.panelHead span{font-size:10px;color:var(--muted);font-weight:850}
+.clues{max-height:190px;overflow:auto;display:grid;gap:5px;padding-right:3px}
+.clueBranch{display:grid;gap:4px;border-radius:12px;transition:.24s}
+.clueBranch.branchDone{order:20;opacity:.68}
+.clue{
+  position:relative;font-size:10.7px;line-height:1.28;padding:7px 8px 7px 29px;
+  border-radius:10px;background:#faf7fb;color:#62596a;transition:.24s
+}
+.clue:before{
+  content:"•";position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;border-radius:50%;display:grid;place-items:center;
+  background:#eee8f2;color:#9b91a1;font-size:9px;font-weight:950
+}
+.clue.child{
+  margin-left:12px;padding:6px 8px 6px 27px;font-size:10.2px;background:#fcfafc
+}
+.clue.child:before{
+  content:"";left:11px;width:7px;height:7px;background:#d8cfde;color:transparent
+}
+.clue.done{opacity:.34;background:#eef7f2;text-decoration:line-through}
+.clue.done:before{content:"✓";background:#31b777;color:white;text-decoration:none}
+.clue.child.done:before{left:8px;width:12px;height:12px;font-size:8px;color:#fff}
+.clue.locked{
+  min-height:29px;color:#aaa1af;background:#fbf9fc;text-decoration:none;opacity:.78
+}
+.clue.locked:before{content:"";background:#ddd5e2}
+.clue.locked .lockMark{font-size:10px;margin-right:7px;filter:grayscale(.15);opacity:.8}
+.maskBars{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;width:72%}
+.maskBars i{display:block;height:6px;border-radius:99px;background:#e5dfe8}
+.maskBars i:first-child{width:67%}.maskBars i:last-child{width:25%}
+.clue.new{animation:unlockclue .72s cubic-bezier(.18,.9,.2,1.2)}
+.unlockBurst{
+  position:absolute;left:5px;top:50%;z-index:3;font-size:12px;pointer-events:none;
+  animation:unlockburst .75s ease forwards
+}
+.clue.flash{animation:flash .7s ease 2}
+
+.tray{margin-top:9px;background:#ffffffed;border-radius:20px;box-shadow:var(--shadow);padding:9px}
+.trayTitle{font-size:9px;font-weight:950;color:var(--muted);letter-spacing:.08em;margin:0 0 6px 3px}
+.trayRow{display:flex;flex-wrap:wrap;gap:7px;min-height:66px}
+.token{
+  width:56px;height:63px;border-radius:22px 22px 14px 14px;border:3px solid #fff;background:#fff;
+  box-shadow:0 6px 13px #44374326;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:grab;touch-action:none;transition:.15s;position:relative;z-index:50
+}
+.token .faceWrap{height:31px}.token .face{font-size:27px;line-height:1}.token .name{font-size:8px;font-weight:950;margin-top:2px}
+.token.selected{outline:4px solid #ff789755;transform:translateY(-3px)}
+.token.dragOrigin{opacity:.22}
+.ghost{
+  position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) scale(1.08) rotate(-3deg)
+}
+
+.controls{display:flex;gap:7px;margin-top:9px}
+.btn{border:0;border-radius:15px;padding:11px 12px;font-weight:950;box-shadow:0 7px 15px #49375120}
+.secondary{flex:1;background:#fff}
+.hintBtn{flex:1;background:#fff0b8;color:#755500}
+
+.toast{
+  position:fixed;left:50%;bottom:20px;transform:translate(-50%,18px);z-index:30000;
+  width:min(calc(100% - 32px),430px);padding:11px 13px;border-radius:14px;
+  background:#352d3fef;color:white;font-size:11px;font-weight:850;text-align:center;
+  opacity:0;pointer-events:none;transition:.22s
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{
+  position:fixed;inset:0;z-index:25000;display:grid;place-items:center;padding:22px;
+  background:#342c3d70;backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:.28s
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.card{
+  width:min(100%,360px);background:#fff;border-radius:27px;padding:22px 18px;text-align:center;
+  box-shadow:0 30px 80px #291e2f55;transform:scale(.84) translateY(22px);
+  transition:.38s cubic-bezier(.2,1.3,.35,1)
+}
+.overlay.show .card{transform:scale(1)}
+.big{font-size:52px}
+.card h2{font-size:24px;margin:4px 0 6px}
+.card p{font-size:12px;color:var(--muted);line-height:1.48;margin:0 0 12px}
+.card .btn{width:100%;background:linear-gradient(135deg,#ff7297,#ff9d7d);color:#fff}
+
+/* Lightweight ending: keep the scene visible, reveal the answer, then show a small bottom sheet. */
+.app.endFocus .missionRow,
+.app.endFocus .hookBox,
+.app.endFocus .panel,
+.app.endFocus .tray,
+.app.endFocus .controls{opacity:.28;transition:opacity .32s ease}
+.app.endFocus .stage{box-shadow:0 16px 38px #4b3b5033,0 0 0 4px #fff7}
+.endingBanner{
+  position:absolute;left:50%;top:150px;transform:translate(-50%,-10px) scale(.96);z-index:120;
+  width:min(88%,330px);padding:9px 12px;border-radius:16px;background:#342d3ef2;color:#fff;
+  box-shadow:0 12px 28px #2c23334d;text-align:center;opacity:0;pointer-events:none;transition:.26s ease
+}
+.endingBanner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.endingBanner small{display:block;font-size:9px;font-weight:950;letter-spacing:.13em;color:#ffd7e3;margin-bottom:2px}
+.endingBanner b{display:block;font-size:18px;line-height:1.05;letter-spacing:-.02em}
+.rewardSheet{
+  position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:24000;
+  width:min(calc(100% - 20px),450px);padding:14px;background:#fffffff8;border:2px solid #fff;
+  border-radius:22px;box-shadow:0 24px 60px #2b20394f;transform:translate(-50%,125%);opacity:0;
+  pointer-events:none;transition:.34s cubic-bezier(.2,1,.35,1)
+}
+.rewardSheet.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.rewardSheet strong{display:block;font-size:15px;margin-bottom:3px}
+.rewardSheet p{font-size:11.5px;line-height:1.4;color:var(--muted);margin:0 0 10px}
+.rewardActions{display:flex;gap:7px}
+.rewardActions .btn{flex:1;padding:10px 11px}
+.rewardActions .primary{background:linear-gradient(135deg,#ff7297,#ff9d7d);color:#fff}
+.rewardActions .quiet{background:#f4f0f6;color:var(--ink)}
+
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@keyframes pop{0%{transform:translateX(-50%) scale(.55)}80%{transform:translateX(-50%) scale(1.15)}}
+@keyframes flash{50%{background:#fff0b8;transform:translateX(3px)}}
+@keyframes newclue{0%{opacity:0;transform:translateY(-9px) scale(.97)}100%{opacity:1;transform:none}}
+@keyframes unlockclue{0%{opacity:.25;transform:translateX(-6px);background:#fff3c9}45%{opacity:1;background:#fff7dd}100%{transform:none;background:#fcfafc}}
+@keyframes unlockburst{0%{opacity:1;transform:translateY(-50%) scale(.7)}45%{opacity:1;transform:translateY(-72%) scale(1.08)}100%{opacity:0;transform:translateY(-105%) scale(.85)}}
+@media(max-height:800px){
+  .stage{height:465px}.seatBlock{height:272px}.photographer{top:255px}.panel .clues{max-height:145px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="kicker">SIGNATURE PROTOTYPE · V4.4</div>
+      <h1>The Bride's Ex</h1>
+    </div>
+    <button class="sound" id="soundBtn">🔊</button>
+  </header>
+
+  <section class="missionRow">
+    <div class="mission objectiveBox">
+      <strong>Put everyone in the right seat</strong>
+      <span><b id="progressText">0/7</b> guests placed correctly.</span>
+    </div>
+    <div class="moves"><small>MOVES</small><b id="moves">11</b></div>
+  </section>
+
+  <section class="hookBox">
+    
+    <div>
+      <strong>Lily's ex is somewhere at this wedding.</strong>
+      
+    </div>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="altar"></div>
+
+    <div class="centerCouple">
+      <div class="centerChar" data-fixed-char="noah">
+        <div class="reaction" data-reaction-for="noah"></div>
+        <div class="face">🤵</div><div class="nameChip">Noah</div><div class="roleTag show">GROOM</div>
+      </div>
+      <div class="centerChar" data-fixed-char="lily">
+        <div class="reaction" data-reaction-for="lily"></div>
+        <div class="face">👰</div><div class="nameChip">Lily</div><div class="roleTag show">BRIDE</div>
+      </div>
+    </div>
+
+    <div class="aisle"></div>
+    <div class="cake">🎂</div>
+    <div class="flowerBasket">🧺🌸</div>
+
+    <div class="endingBanner" id="endingBanner" aria-live="polite">
+      <small>THE BRIDE'S EX</small>
+      <b>JACK</b>
+    </div>
+
+    <div class="photographer" data-fixed-char="dan">
+      <div class="reaction show persistent" data-reaction-for="dan">📷 ➡️</div>
+      <div class="cameraIcon">📷</div>
+      <div class="fixedAvatar"><div class="face">🧑</div><div class="name">Dan</div><div class="roleTag show">PHOTOGRAPHER</div></div>
+    </div>
+
+    <div class="seatBlock left">
+      <div class="row">
+        <div class="seat" data-slot="L1A"><div class="chair">🪑</div></div>
+        <div class="seat fixed" data-slot="L1B"><div class="fixedAvatar"><div class="face">👨</div><div class="name">Paul</div><div class="roleTag show">LILY&#39;S DAD</div></div></div>
+        <div class="seat fixed" data-slot="L1C"><div class="fixedAvatar"><div class="face">👩</div><div class="name">Anna</div><div class="roleTag show">LILY&#39;S MOM</div></div></div>
+      </div>
+      <div class="row">
+        <div class="seat" data-slot="L2A"><div class="chair">🪑</div></div>
+        <div class="seat blocked"><div class="fixedAvatar"><div class="face">👩</div><div class="name">Guest</div></div></div>
+        <div class="seat fixed" data-slot="L2C" data-fixed-char="ava">
+          <div class="fixedAvatar">
+            <div class="reaction" data-reaction-for="ava"></div>
+            <div class="face">👩</div><div class="name">Ava</div><div class="roleTag show">NOAH'S MOM</div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="seat blocked"><div class="fixedAvatar"><div class="face">👩</div><div class="name">Guest</div></div></div>
+        <div class="seat blocked"><div class="fixedAvatar"><div class="face">🧑</div><div class="name">Guest</div></div></div>
+        <div class="seat blocked"><div class="fixedAvatar"><div class="face">👨</div><div class="name">Guest</div></div></div>
+      </div>
+    </div>
+
+    <div class="seatBlock right">
+      <div class="row">
+        <div class="seat fixed" data-slot="R1A"><div class="fixedAvatar"><div class="face">🧑</div><div class="name">Tom</div></div></div>
+        <div class="seat bouquetMark" data-slot="R1B"><div class="chair">🪑</div></div>
+        <div class="seat" data-slot="R1C"><div class="chair">🪑</div></div>
+      </div>
+      <div class="row">
+        <div class="seat" data-slot="R2A"><div class="chair">🪑</div></div>
+        <div class="seat" data-slot="R2B"><div class="chair">🪑</div></div>
+        <div class="seat fixed" data-slot="R2C" data-fixed-char="max">
+          <div class="fixedAvatar">
+            <div class="reaction show persistent" data-reaction-for="max">😍 ⬅️</div>
+            <div class="face">🧑</div><div class="name">Max</div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="seat flowerMark" data-slot="R3A"><div class="chair">🪑</div></div>
+        <div class="seat blocked"><div class="fixedAvatar"><div class="face">👴</div><div class="name">Guest</div></div></div>
+        <div class="seat blocked"><div class="fixedAvatar"><div class="face">👵</div><div class="name">Guest</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelHead">
+      <strong>Clues</strong>
+      <span id="clueCount">5 left</span>
+    </div>
+    <div class="clues" id="clues"></div>
+  </section>
+
+  <section class="tray">
+    <div class="trayTitle">DRAG GUESTS TO THEIR SEATS</div>
+    <div class="trayRow" id="tray"></div>
+  </section>
+
+  <div class="controls">
+    <button class="btn secondary" id="resetBtn">↺ Restart</button>
+    <button class="btn hintBtn" id="hintBtn">💡 Hint</button>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="overlay" id="loseOverlay">
+  <div class="card">
+    <div class="big">😵‍💫</div>
+    <h2>Out of moves!</h2>
+    <p>Check both the clues and the reactions that just appeared.</p>
+    <button class="btn" id="againLose">Try Again</button>
+  </div>
+</div>
+
+<div class="rewardSheet" id="rewardSheet" aria-live="polite">
+  <strong>Drama solved.</strong>
+  <p>Jack is Lily's ex, Rose is Noah's ex, and there's clearly something between them... so awkward.</p>
+  <div class="rewardActions">
+    <button class="btn quiet" id="replayWin">↺ Replay</button>
+    <button class="btn primary" id="continueWin">Continue</button>
+  </div>
+</div>
+
+<script>
+(()=>{
+const tray=document.getElementById('tray');
+const movesEl=document.getElementById('moves');
+const cluesEl=document.getElementById('clues');
+const clueCount=document.getElementById('clueCount');
+const progressText=document.getElementById('progressText');
+const objectiveBox=document.querySelector('.objectiveBox');
+const toast=document.getElementById('toast');
+const lose=document.getElementById('loseOverlay');
+const app=document.querySelector('.app');
+const endingBanner=document.getElementById('endingBanner');
+const rewardSheet=document.getElementById('rewardSheet');
+
+let moves=11, ended=false, soundOn=true, drag=null, selected=null;
+let shockPlayed=false;
+const state={placed:{}, unlocked:new Set()};
+
+const CHARACTERS={
+  leo:{name:'Leo',face:'🧑',slot:'L1A'},
+  zoe:{name:'Zoe',face:'👩',slot:'L2A',redGlasses:true},
+  amy:{name:'Amy',face:'👧',slot:'R3A'},
+  rose:{name:'Rose',face:'👩',slot:'R2A'},
+  nina:{name:'Nina',face:'👩',slot:'R2B'},
+  may:{name:'May',face:'👩',slot:'R1B'},
+  jack:{name:'Jack',face:'🧑',slot:'R1C'}
+};
+
+const CONDITIONS={
+  leo:{
+    text:"Leo is Lily's younger brother. Her family is in the front row.",
+    target:'leo', initial:true
+  },
+  amy:{
+    text:'Amy is watching the flower basket before the ceremony.',
+    target:'amy', initial:true
+  },
+  zoe:{
+    text:'The guest in red glasses sits right behind Leo.',
+    target:'zoe', initial:true, branchRoot:'zoe'
+  },
+  rose:{
+    text:'Dan is trying to photograph Rose.',
+    target:'rose', initial:true, branchRoot:'rose'
+  },
+
+  collegeGroup:{
+    text:'Zoe and Nina went to college with Lily.',
+    target:'nina', unlockOn:'zoe', branch:'zoe', stage:1
+  },
+  maxTarget:{
+    text:"Max is flirting with someone from Lily's college group.",
+    target:'nina', unlockOn:'zoe', branch:'zoe', stage:1
+  },
+
+  closeGroup:{
+    text:'Tom, May, and Lily are close friends.',
+    target:'may', unlockOn:'nina', branch:'zoe', stage:2
+  },
+  ninaTalk:{
+    text:"Nina is spilling old gossip to one of Lily's close friends.",
+    target:'may', unlockOn:'nina', branch:'zoe', stage:2
+  },
+
+  roseJack:{
+    text:"There’s something between Rose and Jack.",
+    target:'jack', unlockOn:'rose', branch:'rose', stage:1
+  },
+  mayDislike:{
+    text:"May can't stand the guy Rose keeps looking at.",
+    target:'jack', unlockOn:'may', branch:'zoe', stage:3
+  },
+  oldLove:{
+    text:"Nina knows Lily once dated the guy May can't stand.",
+    target:'jack', unlockOn:'may', branch:'zoe', stage:3
+  }
+};
+
+function tone(freq=440,dur=.06){
+  if(!soundOn)return;
+  try{
+    const C=tone.c||(tone.c=new(AudioContext||webkitAudioContext)());
+    const o=C.createOscillator(),g=C.createGain();
+    o.frequency.value=freq;o.type='sine';
+    g.gain.setValueAtTime(.045,C.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,C.currentTime+dur);
+    o.connect(g).connect(C.destination);o.start();o.stop(C.currentTime+dur);
+  }catch(e){}
+}
+function say(msg,ms=1550){
+  toast.textContent=msg;toast.classList.add('show');
+  clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),ms);
+}
+function seatBySlot(slot){return document.querySelector(`.seat[data-slot="${slot}"]`)}
+function tokenById(id){return document.querySelector(`.token[data-id="${id}"]`)}
+
+function reactionFor(id){
+  if(['noah','lily','dan','max','ava'].includes(id)){
+    return document.querySelector(`[data-reaction-for="${id}"]`);
+  }
+  return document.querySelector(`.seat[data-char="${id}"] .reaction`);
+}
+function showReaction(id,text,persistent=true){
+  const r=reactionFor(id); if(!r)return;
+  r.textContent=text;
+  r.classList.add('show');
+  r.classList.toggle('persistent',persistent);
+}
+function clearReaction(id){
+  const r=reactionFor(id); if(!r)return;
+  r.textContent='';r.classList.remove('show','persistent');
+}
+
+function activeConditionIds(){
+  return [...state.unlocked];
+}
+function clueDone(id){
+  const c=CONDITIONS[id];
+  return !!state.placed[c.target];
+}
+function branchChildren(rootId){
+  return Object.entries(CONDITIONS)
+    .filter(([,c])=>c.branch===rootId)
+    .sort((a,b)=>(a[1].stage||0)-(b[1].stage||0));
+}
+function nextLockedStage(rootId){
+  const children=branchChildren(rootId);
+  const locked=children.filter(([id])=>!state.unlocked.has(id));
+  if(!locked.length)return [];
+  const stage=Math.min(...locked.map(([,c])=>c.stage||1));
+  return locked.filter(([,c])=>(c.stage||1)===stage);
+}
+function branchIsDone(rootId){
+  if(!clueDone(rootId))return false;
+  const children=branchChildren(rootId);
+  return children.length===0 || children.every(([id])=>state.unlocked.has(id)&&clueDone(id));
+}
+function makeClue(id,isChild,newIds){
+  const c=CONDITIONS[id];
+  const d=document.createElement('div');
+  const fresh=newIds.has(id);
+  d.className='clue'+(isChild?' child':'')+(clueDone(id)?' done':'')+(fresh?' new':'');
+  d.dataset.id=id;
+  if(fresh){
+    const u=document.createElement('span');
+    u.className='unlockBurst';u.textContent='🔓';d.appendChild(u);
+  }
+  const t=document.createElement('span');t.className='clueText';t.textContent=c.text;d.appendChild(t);
+  return d;
+}
+function makeLockedChild(){
+  const d=document.createElement('div');
+  d.className='clue child locked';
+  d.innerHTML='<span class="lockMark">🔒</span><span class="maskBars"><i></i><i></i></span>';
+  return d;
+}
+function renderConditions(newIds=new Set()){
+  if(!(newIds instanceof Set))newIds=new Set(newIds?[newIds]:[]);
+  cluesEl.innerHTML='';
+
+  const roots=Object.entries(CONDITIONS).filter(([,c])=>c.initial);
+  const activeBranches=[];
+  const doneBranches=[];
+
+  roots.forEach(([rootId,root])=>{
+    const wrap=document.createElement('div');
+    wrap.className='clueBranch';
+    wrap.dataset.root=rootId;
+    wrap.appendChild(makeClue(rootId,false,newIds));
+
+    if(root.branchRoot){
+      branchChildren(root.branchRoot).forEach(([id])=>{
+        if(state.unlocked.has(id))wrap.appendChild(makeClue(id,true,newIds));
+      });
+      nextLockedStage(root.branchRoot).forEach(()=>wrap.appendChild(makeLockedChild()));
+    }
+
+    const done=root.branchRoot?branchIsDone(root.branchRoot):clueDone(rootId);
+    if(done){wrap.classList.add('branchDone');doneBranches.push(wrap)}
+    else activeBranches.push(wrap);
+  });
+
+  [...activeBranches,...doneBranches].forEach(x=>cluesEl.appendChild(x));
+
+  const pending=activeConditionIds().filter(id=>!clueDone(id));
+  clueCount.textContent=`${pending.length} active`;
+}
+function syncUnlocksFor(characterId){
+  const fresh=[];
+  Object.entries(CONDITIONS).forEach(([id,c])=>{
+    if(c.unlockOn===characterId&&!state.unlocked.has(id)){
+      state.unlocked.add(id);fresh.push(id);
+    }
+  });
+  if(fresh.length){
+    renderConditions(new Set(fresh));
+    tone(690,.07);
+  }
+}
+
+function avatarMarkup(c){
+  const glasses=c.redGlasses?'<div class="redGlasses"><i></i></div>':'';
+  return `<div class="reaction"></div><div class="faceWrap"><div class="face">${c.face}</div>${glasses}</div><div class="name">${c.name}</div><div class="roleTag"></div>`;
+}
+function tokenMarkup(c){
+  const glasses=c.redGlasses?'<div class="redGlasses"><i></i></div>':'';
+  return `<div class="faceWrap"><div class="face">${c.face}</div>${glasses}</div><div class="name">${c.name}</div>`;
+}
+function makeToken(id){
+  const c=CHARACTERS[id],d=document.createElement('div');
+  d.className='token';d.dataset.id=id;
+  d.innerHTML=tokenMarkup(c);
+  return d;
+}
+function populateTray(){
+  tray.innerHTML='';
+  ['jack','rose','may','zoe','nina','leo','amy'].forEach(id=>tray.appendChild(makeToken(id)));
+}
+function emptyMovableSeats(){
+  return [...document.querySelectorAll('.seat[data-slot]:not(.fixed):not(.blocked)')].filter(s=>!s.dataset.char);
+}
+function showSlotHints(on){
+  emptyMovableSeats().forEach(s=>s.classList.toggle('dropHint',on));
+}
+function useMove(){
+  moves--;movesEl.textContent=moves;
+  if(moves<=2)movesEl.style.color='#e65b68';
+}
+function correctCount(){return Object.keys(state.placed).length}
+function updateProgress(){
+  const n=correctCount(), total=Object.keys(CHARACTERS).length;
+  progressText.textContent=`${n}/${total}`;
+  objectiveBox.classList.toggle('done',n===total);
+}
+
+function place(id,seat){
+  if(ended||seat.classList.contains('fixed')||seat.classList.contains('blocked')||seat.dataset.char)return;
+  useMove();
+  const c=CHARACTERS[id];
+
+  if(c.slot!==seat.dataset.slot){
+    seat.classList.remove('wrong');void seat.offsetWidth;seat.classList.add('wrong');
+    tone(145,.10);
+    say('Wrong seat.');
+    if(moves<=0)setTimeout(fail,350);
+    return;
+  }
+
+  state.placed[id]=c.slot;
+  seat.dataset.char=id;
+  seat.querySelector('.chair')?.remove();
+
+  const avatar=document.createElement('div');
+  avatar.className='placedAvatar';
+  avatar.innerHTML=avatarMarkup(c);
+  seat.appendChild(avatar);
+  tokenById(id)?.remove();
+  selected=null;
+
+  tone(520,.07);
+  updateProgress();
+  renderConditions();
+  onCorrect(id);
+  setTimeout(()=>syncUnlocksFor(id),260);
+
+  if(correctCount()===Object.keys(CHARACTERS).length){
+    ended=true;
+    objectiveBox.classList.add('done');
+    playEndingReveal();
+  }
+}
+function onCorrect(id){
+  if(id==='amy'){
+    setTimeout(()=>showReaction('amy','🌸'),140);
+  }
+
+  if(id==='nina'){
+    setTimeout(()=>showReaction('nina','🙄'),150);
+    setTimeout(()=>showReaction('nina','🤫 ⬆️'),950);
+  }
+
+  if(id==='rose'){
+    const roseTag=document.querySelector('.seat[data-char="rose"] .roleTag');
+    if(roseTag){
+      roseTag.textContent="NOAH'S EX";
+      roseTag.classList.add('show');
+    }
+    // Ava still reacts when Rose is revealed; Rose hides first, then blushes and looks toward Jack.
+    setTimeout(()=>{
+      showReaction('rose','🙈😳');
+      showReaction('ava','😳 ➡️');
+    },220);
+    setTimeout(()=>showReaction('rose','😳❤️ ↗️'),980);
+  }
+
+  if(id==='may'){
+    setTimeout(()=>{
+      if(state.placed.nina) showReaction('nina','😬');
+      showReaction('may','😒 ➡️');
+    },180);
+  }
+
+  if(id==='jack'){
+    const jackTag=document.querySelector('.seat[data-char="jack"] .roleTag');
+    if(jackTag){
+      jackTag.textContent="LILY'S EX";
+      jackTag.classList.add('show');
+    }
+    playShockReveal();
+  }
+
+  if(id==='leo' && shockPlayed){
+    setTimeout(()=>showReaction('leo','😠 ↗️'),120);
+  }
+}
+
+function playShockReveal(){
+  if(shockPlayed)return;
+  shockPlayed=true;
+
+  // Emoji are prototype placeholders for final facial expression + gaze direction.
+  // No character-specific animation or extra explanatory tags are required.
+  setTimeout(()=>{
+    showReaction('jack','😳❤️ ↙️');
+    showReaction('lily','😳 👀 ↘️');
+    if(state.placed.may) showReaction('may','😒 👀 ➡️');
+    if(state.placed.nina) showReaction('nina','😬');
+    showReaction('noah','🤨 👀 ➡️');
+    if(state.placed.rose) showReaction('rose','😳❤️ ↗️');
+    showReaction('dan','📸');
+    tone(730,.1);
+  },160);
+}
+
+function playEndingReveal(){
+  // One reusable win flow: static reaction state -> answer reveal -> small bottom sheet.
+  app.classList.add('endFocus');
+  setTimeout(()=>{
+    showReaction('jack','😳❤️ ↙️');
+    showReaction('lily','😳 👀 ↘️');
+    showReaction('noah','🤨 👀 ➡️');
+    if(state.placed.may) showReaction('may','😒 👀 ➡️');
+    if(state.placed.nina) showReaction('nina','😬');
+    if(state.placed.rose) showReaction('rose','😳❤️ ↗️');
+    endingBanner.classList.add('show');
+    tone(820,.11);
+  },420);
+
+  setTimeout(()=>{
+    rewardSheet.classList.add('show');
+  },1250);
+}
+
+function fail(){if(ended)return;ended=true;lose.classList.add('show')}
+
+function reset(){
+  ended=false;moves=11;movesEl.textContent=11;movesEl.style.color='';
+  drag=null;selected=null;shockPlayed=false;
+  objectiveBox.classList.remove('done');
+  app.classList.remove('endFocus');
+  endingBanner.classList.remove('show');
+  rewardSheet.classList.remove('show');
+  state.placed={};state.unlocked=new Set();
+
+  document.querySelectorAll('.seat[data-slot]:not(.fixed):not(.blocked)').forEach(seat=>{
+    delete seat.dataset.char;
+    seat.querySelector('.placedAvatar')?.remove();
+    if(!seat.querySelector('.chair')){
+      const ch=document.createElement('div');ch.className='chair';ch.textContent='🪑';seat.prepend(ch);
+    }
+    seat.classList.remove('dropHint','over','wrong');
+  });
+
+  ['noah','lily','dan','max','ava'].forEach(clearReaction);
+  showReaction('dan','📷 ➡️');
+  showReaction('max','😍 ⬅️');
+
+  Object.entries(CONDITIONS).forEach(([id,c])=>{ if(c.initial) state.unlocked.add(id) });
+  renderConditions();
+  updateProgress();
+
+  lose.classList.remove('show');
+  populateTray();bindTokens();
+}
+
+function targetSeatAt(x,y){
+  return emptyMovableSeats().find(s=>{
+    const r=s.getBoundingClientRect();
+    return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  })||null;
+}
+function bindTokens(){
+  document.querySelectorAll('.token').forEach(t=>{
+    t.addEventListener('pointerdown',e=>{
+      if(ended)return;
+      e.preventDefault();
+      const g=t.cloneNode(true);
+      g.classList.add('ghost');
+      g.style.width=t.offsetWidth+'px';
+      g.style.height=t.offsetHeight+'px';
+      document.body.appendChild(g);
+
+      t.classList.add('dragOrigin');
+      drag={id:t.dataset.id,token:t,ghost:g,pid:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,over:null};
+      showSlotHints(true);
+      g.style.left=e.clientX+'px';
+      g.style.top=e.clientY+'px';
+    });
+  });
+}
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  drag.ghost.style.left=e.clientX+'px';
+  drag.ghost.style.top=e.clientY+'px';
+  if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>7)drag.moved=true;
+
+  const target=targetSeatAt(e.clientX,e.clientY);
+  if(drag.over&&drag.over!==target)drag.over.classList.remove('over');
+  drag.over=target;
+  if(target)target.classList.add('over');
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.pid)return;
+  const {id,token,ghost,over,moved}=drag;
+  if(over)over.classList.remove('over');
+  token.classList.remove('dragOrigin');
+  ghost.remove();
+  drag=null;
+  showSlotHints(false);
+
+  if(moved&&over)place(id,over);
+  else if(!moved){
+    document.querySelectorAll('.token.selected').forEach(x=>x.classList.remove('selected'));
+    if(selected===id){
+      selected=null;token.classList.remove('selected');
+    }else{
+      selected=id;token.classList.add('selected');say(`Selected ${CHARACTERS[id].name}.`);
+    }
+  }
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+document.addEventListener('click',e=>{
+  if(!selected||e.target.closest('.token'))return;
+  const seat=e.target.closest('.seat[data-slot]:not(.fixed):not(.blocked)');
+  if(seat&&!seat.dataset.char){
+    place(selected,seat);
+    showSlotHints(false);
+  }
+});
+
+document.getElementById('resetBtn').onclick=reset;
+document.getElementById('againLose').onclick=reset;
+document.getElementById('replayWin').onclick=reset;
+document.getElementById('continueWin').onclick=()=>{
+  rewardSheet.classList.remove('show');
+  say('Prototype complete — final scene left on screen.',1800);
+};
+document.getElementById('soundBtn').onclick=e=>{
+  soundOn=!soundOn;
+  e.currentTarget.textContent=soundOn?'🔊':'🔇';
+  if(soundOn)tone(560,.05);
+};
+
+document.getElementById('hintBtn').onclick=()=>{
+  const active=activeConditionIds().filter(id=>!clueDone(id));
+  if(!active.length){say('No more active clues.');return}
+  const id=active[0];
+  const el=document.querySelector(`.clue[data-id="${id}"]`);
+  if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  const hints={
+    leo:"Look for the open seat in Lily's family row.",
+    amy:'Check the flower basket at the end of the aisle.',
+    zoe:'Zoe is the only guest wearing red glasses. First, figure out where Leo sits.',
+    rose:'Dan is trying to photograph Rose.',
+    collegeGroup:'Zoe is already placed. Who else in the tray went to college with Lily?',
+    maxTarget:'Max is reacting toward one specific seat.',
+    closeGroup:'Tom is already seated. Which close friend is still in the tray?',
+    ninaTalk:"Follow the direction of Nina's gossip.",
+    roseJack:"Rose is clearly flustered by Jack. Follow where she's looking.",
+    mayDislike:"May can't stand the guy Rose keeps looking at.",
+    oldLove:"Connect Lily's old relationship with the guy May is reacting to."
+  };
+  say(hints[id]||'Look at the scene more closely.',1900);
+};
+
+reset();
+})();
+</script>
+</body>
+</html>
